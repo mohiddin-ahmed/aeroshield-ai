@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AeroShieldLogo } from '../src/components/AeroShieldLogo';
 import { CitySelector } from '../src/components/CitySelector';
 import { DailyDefenseChecklist } from '../src/components/DailyDefenseChecklist';
 import { DemoVideoModal } from '../src/components/DemoVideoModal';
@@ -11,6 +12,7 @@ import { JugaadDetailModal } from '../src/components/JugaadDetailModal';
 import { MultiAiModal } from '../src/components/MultiAiModal';
 import { Navbar } from '../src/components/Navbar';
 import { OnboardingModal } from '../src/components/OnboardingModal';
+import { PromptInspector } from '../src/components/PromptInspector';
 import { ResearchHub } from '../src/components/ResearchHub';
 import { RotaryAqiDial } from '../src/components/RotaryAqiDial';
 import { SettingsModal } from '../src/components/SettingsModal';
@@ -19,6 +21,7 @@ import { TelemetryGrid } from '../src/components/TelemetryGrid';
 import { VulnerabilityToggles } from '../src/components/VulnerabilityToggles';
 import { DAILY_DEFENSE_ACTIONS } from '../src/hooks/useDailyChecklist';
 import type { JugaadProtocol } from '../src/types/airQuality';
+import { promptLogger } from '../src/utils/promptLogger';
 
 const sampleTelemetry = {
   city: 'New Delhi (NCR)',
@@ -403,5 +406,70 @@ describe('AeroShield AI: UI Components & WCAG 2.1 AA Accessibility Tests', () =>
     const mumbaiOption = screen.getByRole('option', { name: /Mumbai/i });
     fireEvent.click(mumbaiOption);
     expect(onSelectCity).toHaveBeenCalledWith('mumbai');
+  });
+
+  it('renders all AeroShieldLogo vector variants including wordmark mode', () => {
+    render(
+      <div>
+        <AeroShieldLogo variant="vortex-leaf" isDarkMode={false} />
+        <AeroShieldLogo variant="inversion-rings" isDarkMode={true} />
+        <AeroShieldLogo variant="monogram-a" withWordmark={true} isDarkMode={false} />
+        <AeroShieldLogo variant="shield-wind" isDarkMode={true} />
+      </div>
+    );
+
+    expect(screen.getByRole('img', { name: /Vayu clean-air logo/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /inversion barrier logo/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /monogram logo/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /protective wind shield logo/i })).toBeInTheDocument();
+    expect(screen.getByText('VayuMitra OS')).toBeInTheDocument();
+  });
+
+  it('inspects, copies JSON, and clears logs inside PromptInspector', () => {
+    promptLogger.clear();
+    promptLogger.log({
+      taskName: 'Delhi Test Synthesis',
+      userPrompt: 'Check particulate inversion',
+      systemInstruction: 'VayuMitra System',
+      response: { assessment: 'Seal windows.' },
+      latencyMs: 145,
+      tokenCount: 380,
+      isMock: false
+    });
+
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextMock },
+      configurable: true
+    });
+
+    const onClose = vi.fn();
+    render(<PromptInspector isOpen={true} onClose={onClose} />);
+    expect(screen.getByText('PROMPT RUNS (1)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Export JSON/i }));
+    expect(writeTextMock).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText(/No prompt executions logged yet/i)).toBeInTheDocument();
+  });
+
+  it('updates room slider and launches protocol guide in DesiJugaadLab', () => {
+    const onSelect = vi.fn();
+    render(
+      <DesiJugaadLab
+        onOpenMultiAi={vi.fn()}
+        personalizedIntel={{ customizedJugaadList: [sampleJugaadItem] }}
+        timeContext={{ timeString: '09:00 AM', phaseLabel: 'Morning' }}
+        onSelectJugaad={onSelect}
+      />
+    );
+
+    const slider = screen.getByLabelText(/Your Room Size/i);
+    fireEvent.change(slider, { target: { value: '320' } });
+    expect(screen.getByText('320 sq. ft.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Open Step-by-Step Build Guide/i })[0]);
+    expect(onSelect).toHaveBeenCalledWith(sampleJugaadItem);
   });
 });

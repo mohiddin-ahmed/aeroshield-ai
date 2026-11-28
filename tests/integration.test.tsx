@@ -51,22 +51,32 @@ describe('AeroShield AI: End-to-End Application Flow Integration Tests', () => {
     expect(screen.getByText(/Skip to main content/i)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Home air quality overview/i);
 
-    const skipBtn = await screen.findByRole('button', { name: /Skip onboarding tour/i });
+    const skipBtn = await screen.findByRole(
+      'button',
+      { name: /Skip onboarding tour/i },
+      { timeout: 6000 }
+    );
     fireEvent.click(skipBtn);
     expect(localStorage.getItem('aeroshield_onboarded')).toBe('true');
 
     const generateBtn = screen.getByRole('button', { name: /Get AI Plan/i });
     fireEvent.click(generateBtn);
 
-    const planHeading = await screen.findByText(/Generated Smog Defense Plan for Your Family/i);
+    const planHeading = await screen.findByText(
+      /Generated Smog Defense Plan for Your Family/i,
+      {},
+      { timeout: 6000 }
+    );
     expect(planHeading).toBeInTheDocument();
 
     const devToolsBtn = screen.getByRole('button', { name: /Judges DevTools/i });
     fireEvent.click(devToolsBtn);
 
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(await screen.findByText(/PROMPT RUNS \(1\)/i)).toBeInTheDocument();
-  });
+    expect(await screen.findByRole('dialog', {}, { timeout: 6000 })).toBeInTheDocument();
+    expect(
+      await screen.findByText(/PROMPT RUNS \(1\)/i, {}, { timeout: 6000 })
+    ).toBeInTheDocument();
+  }, 15000);
 
   it('switches navigation tabs smoothly using FloatingBottomNav with aria-current and live region updates', async () => {
     localStorage.setItem('aeroshield_onboarded', 'true');

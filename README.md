@@ -2,7 +2,7 @@
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%200%20Errors-3178C6?style=for-the-badge&logo=typescript)](./tsconfig.json)
 [![ESLint](https://img.shields.io/badge/ESLint-0%20Errors%20%7C%200%20Warnings-emerald?style=for-the-badge&logo=eslint)](./eslint.config.js)
-[![Tests](https://img.shields.io/badge/Vitest-43%20Tests%20%7C%2089%25%20Lines-indigo?style=for-the-badge&logo=vitest)](./tests)
+[![Tests](https://img.shields.io/badge/Vitest-46%20Tests%20%7C%2091.2%25%20Lines-indigo?style=for-the-badge&logo=vitest)](./tests)
 [![AI Engine](https://img.shields.io/badge/Gemini%20API-2.5%20Flash-blue?style=for-the-badge&logo=google)](https://aistudio.google.com)
 [![Accessibility](https://img.shields.io/badge/WCAG%202.1%20AA-Compliant-teal?style=for-the-badge)](./src/App.tsx)
 [![Security](https://img.shields.io/badge/Strict%20CSP%20%26%20HSTS-Zero%20Unsafe%20Inline-amber?style=for-the-badge)](./vercel.json)
@@ -51,10 +51,10 @@ Architected for multi-generational households, renters, commuters, and vulnerabl
 ## ⚙️ Modular Code Quality & Engineering Standards
 
 The codebase enforces strict **TypeScript (`strict: true`)** contracts alongside automated static analysis:
-- **TypeScript + Prettier Architecture (`tsconfig.json`, `.prettierrc`):** Strict compiler flags (`noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`) across every domain contract (`src/types/airQuality.ts`), data catalog (`src/data/`), service, hook, and UI component with zero `any` escapes.
-- **ESLint 9 + `typescript-eslint` (`--max-warnings=0`):** Enforces recommended TypeScript rules, `eslint-plugin-react`, `eslint-plugin-react-hooks`, and `eslint-plugin-jsx-a11y` across every file (`eslint.config.js`).
+- **TypeScript + Prettier Architecture (`tsconfig.json`, `.prettierrc`):** Strict compiler flags (`noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`) across every domain contract (`src/types/`), data catalog (`src/data/`, including localized dictionaries in `src/data/locales/`), service, hook, and UI component with zero `any` escapes.
+- **ESLint 9 + `typescript-eslint` (`--max-warnings=0`):** Enforces recommended TypeScript rules plus `complexity <= 16`, `max-depth <= 3`, `max-params <= 4`, `@typescript-eslint/consistent-type-imports`, `@typescript-eslint/no-non-null-assertion`, `react-hooks`, and `jsx-a11y` across every file (`eslint.config.js`).
 - **Custom Hook Decomposition (`src/hooks/`):** Decouples state management from presentation across `useAirQuality`, `useTheme`, `useLanguage`, `useDailyChecklist`, and `useModalAccessibility` (including Escape dismissal + trigger focus restoration).
-- **Single-Responsibility UI Modules (`src/components/`):** `App.tsx` orchestrates compact components (`LocationHeroBanner`, `CitySelector`, `Navbar`, `LanguageSwitcher`, `MobileNavDrawer`, `CommandCenterTab`, `RotaryAqiDial`, `VulnerabilityToggles`, `TelemetryGrid`, `DailyDefenseChecklist`, `CadrCalculatorCard`, `DosimetryCalculator`, `ResearchArticleCard`) with SVG vector charts and zero inline `style=` attributes.
+- **Single-Responsibility UI Modules (`src/components/`):** `App.tsx` orchestrates compact components (`AppModals`, `LocationHeroBanner`, `CitySelector`, `Navbar`, `DesktopActionButtons`, `LanguageSwitcher`, `MobileNavDrawer`, `CommandCenterTab`, `RotaryAqiDial`, `VulnerabilityToggles`, `TelemetryGrid`, `DailyDefenseChecklist`, `CadrCalculatorCard`, `DosimetryCalculator`, `ResearchArticleCard`, `PromptLogDetail`, `SettingsProfileGrid`, `TimelineStepCard`) with SVG vector charts and zero inline `style=` attributes.
 - **Centralized Constants & Structured Logging (`src/constants/airQuality.ts`, `src/utils/logger.ts`):** Eliminates magic numbers and encodes declarative `AQI_THRESHOLDS`.
 
 ```mermaid
@@ -83,7 +83,7 @@ flowchart TD
 
 ## ⚡ Performance & Bundle Optimization
 
-- **Code Splitting (`React.lazy` + `Suspense`) & Zero-Flash Navigation:** All 6 modal dialogs load lazily on demand while primary tabs switch instantaneously in memory, keeping initial entry JS lean (**179.91 kB raw / 53.84 kB gzip**) and separating vendor chunks (`vendor-react`, `vendor-genai`, `vendor-icons`) via Vite 8 with zero build warnings.
+- **Code Splitting (`React.lazy` + `Suspense`) & Zero-Flash Navigation:** All 6 modal dialogs load lazily via `AppModals.tsx` while primary tabs switch instantaneously in memory, keeping initial entry JS lean (**182.20 kB raw / 54.35 kB gzip**) and separating vendor chunks (`vendor-react`, `vendor-genai`, `vendor-icons`) via Vite 8 with zero build warnings.
 - **Resilient Networking:** Uses `AbortController` 4-second timeouts on Open-Meteo and Nominatim requests plus 15-minute in-memory coordinate caching.
 
 ---
@@ -98,7 +98,7 @@ flowchart TD
 
 ## 🧪 Automated Testing & Pre-Flight QA
 
-All checks are automated across unit tests, custom hook tests, security guardrails, GenAI failover tests, UI accessibility tests, and end-to-end flows (**6 TypeScript test suites, 43 passing tests, 89.05% line coverage**):
+All checks are automated across unit tests, custom hook tests, security guardrails, GenAI failover tests, UI accessibility tests, and end-to-end flows (**6 TypeScript test suites, 46 passing tests, 91.2% line coverage with enforced thresholds in `vitest.config.ts`**):
 
 | Suite File | Focus Areas Covered | Environment |
 |---|---|---|
@@ -113,11 +113,11 @@ All checks are automated across unit tests, custom hook tests, security guardrai
 ```bash
 npm install
 npm run typecheck      # Strict TypeScript compiler check (tsc --noEmit)
-npm run lint           # ESLint (--max-warnings=0 across TS, TSX, scripts)
+npm run lint           # ESLint (complexity <= 16, max-depth <= 3, --max-warnings=0)
 npm run format:check   # Prettier style enforcement across src/ & tests/
-npm run test:coverage  # Runs all 43 tests across 6 suites with V8 coverage
+npm run test:coverage  # Runs all 46 tests across 6 suites with V8 coverage thresholds
 npm run build          # Compiles code-split production bundle in dist/
-npm run validate       # Executes the automated Submission Pre-Flight Auditor CLI
+npm run validate       # Executes the 13-point automated Submission Pre-Flight Auditor CLI
 ```
 
 ---
@@ -154,11 +154,13 @@ aeroshield-ai/
 │   ├── services/                   # Open-Meteo CAMS client & Gemini 2.5 Flash service
 │   ├── types/                      # Shared domain TypeScript interfaces
 │   └── utils/                      # CADR math, solar window, geolocation, validator, i18n
-├── tests/                          # Vitest + Testing Library suites (6 suites, 43 passing tests)
-├── eslint.config.js                # ESLint 9 flat config (TypeScript, React, Hooks, jsx-a11y)
+├── tests/                          # Vitest + Testing Library suites (6 suites, 46 passing tests)
+├── CHANGELOG.md                    # Release milestones across Challenge 6 submissions
+├── eslint.config.js                # ESLint 9 flat config (TypeScript, complexity, jsx-a11y)
 ├── tsconfig.json                   # Strict TypeScript compiler configuration
 ├── vercel.json                     # Hardened zero-'unsafe-inline' CSP, COOP & HSTS headers
-└── vite.config.ts                  # Vite 8 + Rolldown vendor chunk optimization
+├── vite.config.ts                  # Vite 8 + Rolldown vendor chunk optimization
+└── vitest.config.ts                # Vitest + V8 coverage threshold configuration
 ```
 
 ---
