@@ -17,6 +17,37 @@ export interface DiurnalPhaseRule {
   currentUrgentPrescription: string;
 }
 
+export interface CityRegionGroup {
+  region: string;
+  keys: string[];
+}
+
+export const GROUPED_CITY_KEYS: CityRegionGroup[] = [
+  {
+    region: 'India • Metro & Smog Corridors',
+    keys: [
+      'bengaluru',
+      'delhi',
+      'mumbai',
+      'kolkata',
+      'chennai',
+      'hyderabad',
+      'pune',
+      'ahmedabad',
+      'lucknow',
+      'patna',
+      'jaipur',
+      'kochi',
+      'chandigarh',
+      'guwahati'
+    ]
+  },
+  {
+    region: 'International Cities',
+    keys: ['lahore', 'dhaka', 'london', 'newyork']
+  }
+];
+
 /** Catalog of major Indian and global urban monitoring stations. */
 export const MAJOR_CITIES_CATALOG: Record<string, CityPreset> = {
   bengaluru: {

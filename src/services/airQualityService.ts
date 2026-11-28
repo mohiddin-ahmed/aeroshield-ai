@@ -44,11 +44,6 @@ export function clearTelemetryCache(): void {
   telemetryCache.clear();
 }
 
-/**
- * Resolves the full AQI classification band (category, accessible color, risk level, advisory pills).
- * @param aqi - US Air Quality Index value (0–500+).
- * @returns Band metadata.
- */
 function resolveAqiBand(aqi: number): AqiThresholdBand {
   const safeAqi = clampNumber(aqi, 0, 1000, 0);
   return (
@@ -58,8 +53,6 @@ function resolveAqiBand(aqi: number): AqiThresholdBand {
 
 /**
  * Maps numeric US AQI to its standard health category, hex severity color, and risk label.
- * @param aqi - US AQI numerical reading.
- * @returns Category descriptor.
  */
 export function getAqiCategory(aqi: number): {
   category: AqiCategoryName;
@@ -72,8 +65,6 @@ export function getAqiCategory(aqi: number): {
 
 /**
  * Returns localized-ready dynamic protective advisory pills matched to AQI severity.
- * @param aqi - US AQI numerical reading.
- * @returns Concise household action pills.
  */
 export function getAqiAdvisories(aqi: number): string[] {
   return [...resolveAqiBand(aqi).advisoryPills];
@@ -82,39 +73,91 @@ export function getAqiAdvisories(aqi: number): string[] {
 /**
  * Computes Berkeley Earth inhaled particulate equivalence in daily smoked cigarettes.
  * Epidemiological baseline: 22 μg/m³ of PM2.5 inhaled over 24 hours ≈ 1 cigarette.
- * @param pm25 - Ambient fine particulate concentration (μg/m³).
- * @returns Estimated daily cigarette equivalence rounded to 1 decimal place.
  */
 export function calculateCigarettesFromPm25(pm25: number): number {
   if (!Number.isFinite(pm25) || pm25 <= 0) return 0;
   return Number((pm25 / BERKELEY_EARTH_PM25_PER_CIGARETTE).toFixed(1));
 }
 
+function resolveTargetCoordinates(
+  safeCityKey: string,
+  customCoords: { lat: number; lon: number } | null
+): { lat: number; lon: number; presetFallback: AirQualityTelemetry } {
+  const presetFallback = mockCitiesAirQuality[safeCityKey] || mockCitiesAirQuality.delhi;
+  const check = customCoords
+    ? validateCoordinates(customCoords.lat, customCoords.lon)
+    : { valid: false };
+
+  return {
+    lat: check.valid && check.lat !== undefined ? check.lat : presetFallback.latitude,
+    lon: check.valid && check.lon !== undefined ? check.lon : presetFallback.longitude,
+    presetFallback
+  };
+}
+
+function normalizeLiveTelemetry({
+  safeCityKey,
+  presetFallback,
+  lat,
+  lon,
+  current
+}: {
+  safeCityKey: string;
+  presetFallback: AirQualityTelemetry;
+  lat: number;
+  lon: number;
+  current: OpenMeteoCurrentPayload;
+}): AirQualityTelemetry {
+  const usAqi = clampNumber(current.us_aqi, 0, 1000, presetFallback.aqi);
+  const pm25 = clampNumber(current.pm2_5, 0, 2000, presetFallback.pm2_5);
+  const pm10 = clampNumber(current.pm10, 0, 3000, presetFallback.pm10);
+  const no2 = clampNumber(current.nitrogen_dioxide, 0, 1000, presetFallback.no2);
+  const so2 = clampNumber(current.sulphur_dioxide, 0, 1000, presetFallback.so2);
+  const o3 = clampNumber(current.ozone, 0, 1000, presetFallback.ozone);
+
+  const { category, color, risk } = getAqiCategory(usAqi);
+  const cigarettes = calculateCigarettesFromPm25(pm25);
+  const dynamicPills =
+    safeCityKey !== 'custom' && usAqi > 200
+      ? presetFallback.advisoryPills
+      : getAqiAdvisories(usAqi);
+
+  return {
+    city: safeCityKey === 'custom' ? 'Local Area' : presetFallback.city,
+    country: safeCityKey === 'custom' ? 'Detected Region' : presetFallback.country,
+    latitude: lat,
+    longitude: lon,
+    aqi: Math.round(usAqi),
+    category,
+    categoryColor: color,
+    inversionRisk: risk,
+    primaryPollutant: pm25 > pm10 ? 'PM2.5' : 'PM10',
+    pm2_5: Number(pm25.toFixed(1)),
+    pm10: Number(pm10.toFixed(1)),
+    no2: Number(no2.toFixed(1)),
+    so2: Number(so2.toFixed(1)),
+    ozone: Number(o3.toFixed(1)),
+    cigaretteEquivDaily: cigarettes,
+    temperatureC: presetFallback.temperatureC,
+    humidityPct: presetFallback.humidityPct,
+    windSpeedKmh: presetFallback.windSpeedKmh,
+    summary: `${category} ambient air quality (${Math.round(usAqi)} US AQI, PM2.5 ${pm25.toFixed(1)} μg/m³). Estimated inhalation: ${cigarettes} cigarettes/day.`,
+    advisoryPills: dynamicPills,
+    isLiveFeed: true,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  };
+}
+
 /**
  * Fetches live atmospheric telemetry from Open-Meteo Copernicus CAMS grid with 15-min caching
  * and automatic timeout fallback so the UI never encounters an unhandled network failure.
- * @param cityKey - Sanitized preset city identifier or `'custom'`.
- * @param customCoords - Explicit WGS84 coordinates.
- * @returns Normalized air quality telemetry payload.
  */
 export async function fetchLiveAirQuality(
   cityKey = 'delhi',
   customCoords: { lat: number; lon: number } | null = null
 ): Promise<AirQualityTelemetry> {
   const safeCityKey = sanitizeCityKey(cityKey);
-  const presetFallback = mockCitiesAirQuality[safeCityKey] || mockCitiesAirQuality.delhi;
-  const validatedCoords = customCoords
-    ? validateCoordinates(customCoords.lat, customCoords.lon)
-    : { valid: false };
-
-  const lat =
-    validatedCoords.valid && validatedCoords.lat !== undefined
-      ? validatedCoords.lat
-      : presetFallback.latitude;
-  const lon =
-    validatedCoords.valid && validatedCoords.lon !== undefined
-      ? validatedCoords.lon
-      : presetFallback.longitude;
+  const { lat, lon, presetFallback } = resolveTargetCoordinates(safeCityKey, customCoords);
   const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;
 
   const cached = telemetryCache.get(cacheKey);
@@ -128,51 +171,18 @@ export async function fetchLiveAirQuality(
 
   try {
     const response = await fetch(endpoint, { signal: controller.signal });
-
     if (!response.ok) {
       throw new Error(`Open-Meteo HTTP error ${response.status}`);
     }
 
     const data = (await response.json()) as OpenMeteoResponse;
-    const current = data?.current || {};
-    const usAqi = clampNumber(current.us_aqi, 0, 1000, presetFallback.aqi);
-    const pm25 = clampNumber(current.pm2_5, 0, 2000, presetFallback.pm2_5);
-    const pm10 = clampNumber(current.pm10, 0, 3000, presetFallback.pm10);
-    const no2 = clampNumber(current.nitrogen_dioxide, 0, 1000, presetFallback.no2);
-    const so2 = clampNumber(current.sulphur_dioxide, 0, 1000, presetFallback.so2);
-    const o3 = clampNumber(current.ozone, 0, 1000, presetFallback.ozone);
-
-    const { category, color, risk } = getAqiCategory(usAqi);
-    const cigarettes = calculateCigarettesFromPm25(pm25);
-    const dynamicPills =
-      safeCityKey !== 'custom' && presetFallback.advisoryPills && usAqi > 200
-        ? presetFallback.advisoryPills
-        : getAqiAdvisories(usAqi);
-
-    const result: AirQualityTelemetry = {
-      city: safeCityKey === 'custom' ? 'Local Area' : presetFallback.city,
-      country: safeCityKey === 'custom' ? 'Detected Region' : presetFallback.country,
-      latitude: lat,
-      longitude: lon,
-      aqi: Math.round(usAqi),
-      category,
-      categoryColor: color,
-      inversionRisk: risk,
-      primaryPollutant: pm25 > pm10 ? 'PM2.5' : 'PM10',
-      pm2_5: Number(pm25.toFixed(1)),
-      pm10: Number(pm10.toFixed(1)),
-      no2: Number(no2.toFixed(1)),
-      so2: Number(so2.toFixed(1)),
-      ozone: Number(o3.toFixed(1)),
-      cigaretteEquivDaily: cigarettes,
-      temperatureC: presetFallback.temperatureC,
-      humidityPct: presetFallback.humidityPct,
-      windSpeedKmh: presetFallback.windSpeedKmh,
-      summary: `${category} ambient air quality (${Math.round(usAqi)} US AQI, PM2.5 ${pm25.toFixed(1)} μg/m³). Estimated inhalation: ${cigarettes} cigarettes/day.`,
-      advisoryPills: dynamicPills,
-      isLiveFeed: true,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
+    const result = normalizeLiveTelemetry({
+      safeCityKey,
+      presetFallback,
+      lat,
+      lon,
+      current: data?.current || {}
+    });
 
     telemetryCache.set(cacheKey, { timestamp: Date.now(), data: result });
     return result;
