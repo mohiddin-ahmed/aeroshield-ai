@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Check, Clock, Copy, Cpu, Sparkles, Terminal, X } from 'lucide-react';
+import { Clock, Terminal, X } from 'lucide-react';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import type { PromptLogEntry } from '../types/airQuality';
 import { promptLogger } from '../utils/promptLogger';
+import { PromptLogDetail } from './PromptLogDetail';
 
 export interface PromptInspectorProps {
   isOpen: boolean;
@@ -72,7 +73,7 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
                   Judges DevTools
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-300">
                 Audits real-time prompt engineering, system instructions, and token flows
               </p>
             </div>
@@ -81,7 +82,7 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
             type="button"
             onClick={onClose}
             aria-label="Close Live Prompt Inspector"
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer"
+            className="p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -89,7 +90,7 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
 
         <div className="flex-1 flex overflow-hidden">
           <div className="w-2/5 border-r border-slate-800 overflow-y-auto p-3 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400 px-2 py-1 font-medium">
+            <div className="flex items-center justify-between text-xs text-slate-300 px-2 py-1 font-medium">
               <span>PROMPT RUNS ({logs.length})</span>
               <button
                 type="button"
@@ -97,14 +98,14 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
                   promptLogger.clear();
                   setSelectedLog(null);
                 }}
-                className="text-slate-500 hover:text-slate-300 transition text-[11px] cursor-pointer"
+                className="text-slate-300 hover:text-white transition text-[11px] cursor-pointer"
               >
                 Clear
               </button>
             </div>
 
             {logs.length === 0 ? (
-              <div className="text-center py-12 px-4 text-slate-500 text-xs">
+              <div className="text-center py-12 px-4 text-slate-400 text-xs">
                 No prompt executions logged yet. Generate a smog defense plan from the home
                 dashboard.
               </div>
@@ -125,25 +126,25 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold truncate text-slate-200">{log.taskName}</span>
-                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                      <span className="text-[10px] text-slate-300 flex items-center gap-1">
                         <Clock className="w-3 h-3" aria-hidden="true" />
                         {log.latencyMs}ms
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400 line-clamp-1 truncate font-mono">
+                    <p className="text-[11px] text-slate-300 line-clamp-1 truncate font-mono">
                       {log.userPrompt}
                     </p>
                     <div className="flex items-center gap-2 pt-1">
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
                           log.isMock
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                            : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                            ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
+                            : 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
                         }`}
                       >
                         {log.isMock ? 'Mock Fallback' : 'Live API'}
                       </span>
-                      <span className="text-[10px] text-slate-500 font-mono">{log.model}</span>
+                      <span className="text-[10px] text-slate-300 font-mono">{log.model}</span>
                     </div>
                   </button>
                 );
@@ -151,93 +152,7 @@ export function PromptInspector({ isOpen, onClose }: PromptInspectorProps) {
             )}
           </div>
 
-          <div className="w-3/5 overflow-y-auto p-5 bg-slate-950/60 space-y-5 text-xs">
-            {selectedLog ? (
-              <>
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                  <div>
-                    <h3 className="font-bold text-sm text-white">{selectedLog.taskName}</h3>
-                    <span className="text-slate-400 font-mono text-[11px]">
-                      {selectedLog.timestamp}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(selectedLog)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition cursor-pointer"
-                  >
-                    {copiedId === selectedLog.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                        <span>Copied JSON</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Export JSON</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-[11px]">
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block mb-1">Model:</span>
-                    <span className="font-mono text-slate-200 font-medium">
-                      {selectedLog.model}
-                    </span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block mb-1">Temperature:</span>
-                    <span className="font-mono text-slate-200 font-medium">
-                      {selectedLog.temperature}
-                    </span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block mb-1">Tokens:</span>
-                    <span className="font-mono text-slate-200 font-medium">
-                      {selectedLog.tokenCount ?? 'N/A'}
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
-                    System Instruction / Persona:
-                  </span>
-                  <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-slate-300 whitespace-pre-wrap text-[11px]">
-                    {selectedLog.systemInstruction}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
-                    Input Prompt Payload:
-                  </span>
-                  <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-slate-300 whitespace-pre-wrap text-[11px]">
-                    {selectedLog.userPrompt}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="font-semibold text-slate-300 block mb-1.5">
-                    Output Response:
-                  </span>
-                  <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl font-mono text-emerald-300 whitespace-pre-wrap text-[11px] max-h-60 overflow-y-auto">
-                    {typeof selectedLog.response === 'object'
-                      ? JSON.stringify(selectedLog.response, null, 2)
-                      : String(selectedLog.response)}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="text-center py-20 text-slate-500">
-                Select a prompt run to inspect its breakdown.
-              </div>
-            )}
-          </div>
+          <PromptLogDetail selectedLog={selectedLog} copiedId={copiedId} onCopy={handleCopy} />
         </div>
       </div>
     </div>

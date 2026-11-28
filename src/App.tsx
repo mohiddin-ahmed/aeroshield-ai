@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
+import { AppModals } from './components/AppModals';
 import { CommandCenterTab } from './components/CommandCenterTab';
 import { DesiJugaadLab } from './components/DesiJugaadLab';
 import { FloatingBottomNav } from './components/FloatingBottomNav';
@@ -11,25 +12,6 @@ import { useDailyChecklist } from './hooks/useDailyChecklist';
 import { useLanguage } from './hooks/useLanguage';
 import { useTheme } from './hooks/useTheme';
 import type { AqiCategoryName, JugaadProtocol, TabId } from './types/airQuality';
-
-const DemoVideoModal = lazy(() =>
-  import('./components/DemoVideoModal').then((m) => ({ default: m.DemoVideoModal }))
-);
-const SettingsModal = lazy(() =>
-  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
-);
-const JugaadDetailModal = lazy(() =>
-  import('./components/JugaadDetailModal').then((m) => ({ default: m.JugaadDetailModal }))
-);
-const MultiAiModal = lazy(() =>
-  import('./components/MultiAiModal').then((m) => ({ default: m.MultiAiModal }))
-);
-const PromptInspector = lazy(() =>
-  import('./components/PromptInspector').then((m) => ({ default: m.PromptInspector }))
-);
-const OnboardingModal = lazy(() =>
-  import('./components/OnboardingModal').then((m) => ({ default: m.OnboardingModal }))
-);
 
 const PRIMARY_ORB_CLASSES: Record<AqiCategoryName, string> = {
   Good: 'bg-[#CBD77E]',
@@ -48,8 +30,8 @@ const TAB_LABELS: Record<TabId, string> = {
 
 /**
  * Root application shell for AeroShield AI (VayuMitra OS).
- * Renders instant, silky tab transitions across Home, Routine, Hacks, and Science,
- * tracks zero-login daily savings, and keeps modals lazy-loaded for speed.
+ * Orchestrates responsive navigation tabs across Home, Routine, Hacks, and Science,
+ * zero-login daily defense tracking, and code-split lazy dialogs.
  */
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('commandCenter');
@@ -57,25 +39,8 @@ export function App() {
 
   const { isDarkMode, toggleDarkMode } = useTheme();
   const { currentLang, selectLanguage, t } = useLanguage();
-  const {
-    locationData,
-    timeContext,
-    isRefreshingLocation,
-    telemetry,
-    solarStatus,
-    vulnerabilities,
-    aiPlan,
-    isGenerating,
-    isLoadingTelemetry,
-    promptCount,
-    personalizedIntel,
-    handleAutoDetectLocation,
-    handleManualCityChange,
-    handleGeneratePlan,
-    handleToggleVulnerability,
-    clearAiPlan
-  } = useAirQuality();
-
+  const airQuality = useAirQuality();
+  const { telemetry } = airQuality;
   const checklist = useDailyChecklist(telemetry.pm2_5);
 
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -98,7 +63,6 @@ export function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-
       setActiveTab(newTab);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -108,13 +72,13 @@ export function App() {
   );
 
   const handleGenerateAndScroll = useCallback(async () => {
-    const generated = await handleGeneratePlan();
+    const generated = await airQuality.handleGeneratePlan();
     if (generated) {
       setTimeout(() => {
         aiPlanRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }
-  }, [handleGeneratePlan]);
+  }, [airQuality]);
 
   const primaryOrbClass = PRIMARY_ORB_CLASSES[telemetry.category] || 'bg-emerald-500';
   const secondaryOrbClass = telemetry.category === 'Good' ? 'bg-emerald-500' : 'bg-rose-500';
@@ -146,11 +110,11 @@ export function App() {
       />
 
       <Navbar
-        locationData={locationData}
-        timeContext={timeContext}
+        locationData={airQuality.locationData}
+        timeContext={airQuality.timeContext}
         onGoHome={() => handleTabChange('commandCenter')}
-        onRefreshLocation={handleAutoDetectLocation}
-        isRefreshingLocation={isRefreshingLocation}
+        onRefreshLocation={airQuality.handleAutoDetectLocation}
+        isRefreshingLocation={airQuality.isRefreshingLocation}
         isLiveFeed={telemetry.isLiveFeed}
         onOpenVideoModal={() => setIsVideoModalOpen(true)}
         onOpenInspector={() => setIsInspectorOpen(true)}
@@ -159,7 +123,7 @@ export function App() {
         onOpenTour={() => setIsOnboardingOpen(true)}
         currentLang={currentLang}
         onSelectLang={selectLanguage}
-        promptCount={promptCount}
+        promptCount={airQuality.promptCount}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
       />
@@ -173,32 +137,32 @@ export function App() {
           {activeTab === 'commandCenter' && (
             <CommandCenterTab
               t={t}
-              locationData={locationData}
-              timeContext={timeContext}
+              locationData={airQuality.locationData}
+              timeContext={airQuality.timeContext}
               telemetry={telemetry}
-              solarStatus={solarStatus}
-              vulnerabilities={vulnerabilities}
-              aiPlan={aiPlan}
+              solarStatus={airQuality.solarStatus}
+              vulnerabilities={airQuality.vulnerabilities}
+              aiPlan={airQuality.aiPlan}
               aiPlanRef={aiPlanRef}
-              personalizedIntel={personalizedIntel}
+              personalizedIntel={airQuality.personalizedIntel}
               checklist={checklist}
               currentLang={currentLang}
               isDarkMode={isDarkMode}
-              isGenerating={isGenerating}
-              isLoadingTelemetry={isLoadingTelemetry}
-              onSelectCity={handleManualCityChange}
-              onRefreshLocation={handleAutoDetectLocation}
+              isGenerating={airQuality.isGenerating}
+              isLoadingTelemetry={airQuality.isLoadingTelemetry}
+              onSelectCity={airQuality.handleManualCityChange}
+              onRefreshLocation={airQuality.handleAutoDetectLocation}
               onOpenMultiAi={() => setIsMultiAiOpen(true)}
               onGeneratePlan={handleGenerateAndScroll}
-              onDismissPlan={clearAiPlan}
-              onToggleVulnerability={handleToggleVulnerability}
+              onDismissPlan={airQuality.clearAiPlan}
+              onToggleVulnerability={airQuality.handleToggleVulnerability}
             />
           )}
 
           {activeTab === 'routine' && (
             <SmogRoutineTimeline
-              solarStatus={solarStatus}
-              timeContext={timeContext}
+              solarStatus={airQuality.solarStatus}
+              timeContext={airQuality.timeContext}
               currentLang={currentLang}
             />
           )}
@@ -206,8 +170,8 @@ export function App() {
           {activeTab === 'jugaad' && (
             <DesiJugaadLab
               onOpenMultiAi={() => setIsMultiAiOpen(true)}
-              personalizedIntel={personalizedIntel}
-              timeContext={timeContext}
+              personalizedIntel={airQuality.personalizedIntel}
+              timeContext={airQuality.timeContext}
               onSelectJugaad={(item) => setSelectedJugaadItem(item)}
               currentLang={currentLang}
             />
@@ -242,53 +206,31 @@ export function App() {
         currentLang={currentLang}
       />
 
-      <Suspense fallback={null}>
-        {isOnboardingOpen && (
-          <OnboardingModal isOpen={isOnboardingOpen} onClose={() => setIsOnboardingOpen(false)} />
-        )}
-
-        {isVideoModalOpen && (
-          <DemoVideoModal isOpen={isVideoModalOpen} onClose={() => setIsVideoModalOpen(false)} />
-        )}
-
-        {isSettingsOpen && (
-          <SettingsModal
-            isOpen={isSettingsOpen}
-            onClose={() => setIsSettingsOpen(false)}
-            currentLang={currentLang}
-            onSelectLang={selectLanguage}
-            isDarkMode={isDarkMode}
-            onToggleDarkMode={toggleDarkMode}
-            vulnerabilities={vulnerabilities}
-            onToggleVulnerability={handleToggleVulnerability}
-            onOpenDevTools={() => setIsInspectorOpen(true)}
-          />
-        )}
-
-        {selectedJugaadItem && (
-          <JugaadDetailModal
-            item={selectedJugaadItem}
-            isOpen={Boolean(selectedJugaadItem)}
-            onClose={() => setSelectedJugaadItem(null)}
-            onOpenMultiAi={() => setIsMultiAiOpen(true)}
-          />
-        )}
-
-        {isMultiAiOpen && (
-          <MultiAiModal
-            isOpen={isMultiAiOpen}
-            onClose={() => setIsMultiAiOpen(false)}
-            telemetry={telemetry}
-            timeContext={timeContext}
-            vulnerabilities={vulnerabilities}
-            customAiPrompt={personalizedIntel.customAiPrompt}
-          />
-        )}
-
-        {isInspectorOpen && (
-          <PromptInspector isOpen={isInspectorOpen} onClose={() => setIsInspectorOpen(false)} />
-        )}
-      </Suspense>
+      <AppModals
+        isOnboardingOpen={isOnboardingOpen}
+        onCloseOnboarding={() => setIsOnboardingOpen(false)}
+        isVideoModalOpen={isVideoModalOpen}
+        onCloseVideoModal={() => setIsVideoModalOpen(false)}
+        isSettingsOpen={isSettingsOpen}
+        onCloseSettings={() => setIsSettingsOpen(false)}
+        selectedJugaadItem={selectedJugaadItem}
+        onCloseJugaadItem={() => setSelectedJugaadItem(null)}
+        isMultiAiOpen={isMultiAiOpen}
+        onOpenMultiAi={() => setIsMultiAiOpen(true)}
+        onCloseMultiAi={() => setIsMultiAiOpen(false)}
+        isInspectorOpen={isInspectorOpen}
+        onOpenInspector={() => setIsInspectorOpen(true)}
+        onCloseInspector={() => setIsInspectorOpen(false)}
+        currentLang={currentLang}
+        onSelectLang={selectLanguage}
+        isDarkMode={isDarkMode}
+        onToggleDarkMode={toggleDarkMode}
+        vulnerabilities={airQuality.vulnerabilities}
+        onToggleVulnerability={airQuality.handleToggleVulnerability}
+        telemetry={telemetry}
+        timeContext={airQuality.timeContext}
+        customAiPrompt={airQuality.personalizedIntel.customAiPrompt}
+      />
     </div>
   );
 }

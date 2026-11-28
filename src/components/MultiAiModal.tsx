@@ -176,7 +176,7 @@ Provide immediate time-synchronized defense protocols and personalized Desi Juga
           </div>
         </div>
 
-        <p className="text-[11px] text-white/50 text-center">
+        <p className="text-[11px] text-zinc-300 text-center">
           Clicking any button automatically copies your personalized telemetry prompt to clipboard
           and opens the platform in a new tab.
         </p>

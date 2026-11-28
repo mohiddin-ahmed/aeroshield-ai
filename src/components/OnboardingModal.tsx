@@ -62,7 +62,7 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
             >
               {slide.badge}
             </span>
-            <span className="text-xs text-white/50 font-mono">
+            <span className="text-xs text-zinc-300 font-mono">
               Step {currentSlide + 1} of {ONBOARDING_SLIDES.length}
             </span>
           </div>
@@ -71,7 +71,7 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
             type="button"
             onClick={handleComplete}
             aria-label="Skip onboarding tour"
-            className="text-xs text-white/60 hover:text-white transition-colors cursor-pointer font-bold px-2 py-1 rounded-lg hover:bg-white/10"
+            className="text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer font-bold px-2 py-1 rounded-lg hover:bg-white/10"
           >
             Skip Tour ✕
           </button>

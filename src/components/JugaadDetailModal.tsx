@@ -44,7 +44,7 @@ export function JugaadDetailModal({
                 <span className="text-[11px] font-bold text-[#34D399] bg-[#10B981]/20 px-2.5 py-0.5 rounded-full border border-[#10B981]/30">
                   {item.badge || item.category}
                 </span>
-                <span className="text-xs text-white/50">{item.hindiTitle}</span>
+                <span className="text-xs text-zinc-300">{item.hindiTitle}</span>
               </div>
               <h2
                 id="jugaad-detail-modal-title"

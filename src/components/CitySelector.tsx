@@ -1,43 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, LocateFixed, MapPin, Search } from 'lucide-react';
-import { MAJOR_CITIES_CATALOG } from '../data/citiesCatalog';
+import { GROUPED_CITY_KEYS, MAJOR_CITIES_CATALOG } from '../data/citiesCatalog';
 import type { CityPreset } from '../types/airQuality';
 import { sanitizeText } from '../utils/inputValidator';
-
-interface CityGroup {
-  region: string;
-  keys: string[];
-}
 
 interface FilteredCityItem extends CityPreset {
   key: string;
 }
-
-const GROUPED_CITIES: CityGroup[] = [
-  {
-    region: 'India • Metro & Smog Corridors',
-    keys: [
-      'bengaluru',
-      'delhi',
-      'mumbai',
-      'kolkata',
-      'chennai',
-      'hyderabad',
-      'pune',
-      'ahmedabad',
-      'lucknow',
-      'patna',
-      'jaipur',
-      'kochi',
-      'chandigarh',
-      'guwahati'
-    ]
-  },
-  {
-    region: 'International Cities',
-    keys: ['lahore', 'dhaka', 'london', 'newyork']
-  }
-];
 
 export interface CitySelectorProps {
   currentCity: string;
@@ -92,7 +61,7 @@ export function CitySelector({
   const cleanQuery = sanitizeText(query, 40).toLowerCase();
 
   const filteredGroups = useMemo(() => {
-    return GROUPED_CITIES.map((group) => {
+    return GROUPED_CITY_KEYS.map((group) => {
       const items: FilteredCityItem[] = group.keys
         .filter((key) => Boolean(MAJOR_CITIES_CATALOG[key]))
         .map((key) => ({ key, ...MAJOR_CITIES_CATALOG[key] }))
@@ -186,7 +155,7 @@ export function CitySelector({
             ) : (
               filteredGroups.map((group) => (
                 <div key={group.region}>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 px-2.5 py-1 block">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-2.5 py-1 block">
                     {group.region}
                   </span>
                   <div className="space-y-0.5">

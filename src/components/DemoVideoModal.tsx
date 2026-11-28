@@ -128,7 +128,7 @@ export function DemoVideoModal({ isOpen, onClose }: DemoVideoModalProps) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 mt-2 border-t border-white/10 shrink-0">
-          <span className="text-xs text-white/55 text-center sm:text-left">
+          <span className="text-xs text-zinc-300 text-center sm:text-left">
             Public submission media verified for Hack2skill &amp; Google for Developers evaluation.
           </span>
           <button
