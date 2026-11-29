@@ -26,9 +26,9 @@ export function ResearchArticleCard({ paper, readJournalLabel }: ResearchArticle
         </span>
       </div>
 
-      <h3 className="text-lg font-bold text-zinc-950 dark:text-white tracking-tight">
+      <h2 className="text-lg font-bold text-zinc-950 dark:text-white tracking-tight">
         {paper.title}
-      </h3>
+      </h2>
 
       <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
         Authors: {paper.authors}

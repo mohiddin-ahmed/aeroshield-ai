@@ -23,7 +23,7 @@ export function JugaadProtocolCard({ jugaad, viewGuideLabel, onSelect }: JugaadP
           </span>
         </div>
 
-        <h4 className="text-sm font-bold mt-1 text-zinc-950 dark:text-white">{jugaad.title}</h4>
+        <h3 className="text-sm font-bold mt-1 text-zinc-950 dark:text-white">{jugaad.title}</h3>
         <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 leading-relaxed">
           {jugaad.impact}
         </p>

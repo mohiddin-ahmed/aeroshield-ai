@@ -94,9 +94,9 @@ export function SmogRoutineTimeline({
         </div>
 
         <div>
-          <h3 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
             {timeInfo.slotTitle}
-          </h3>
+          </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 leading-relaxed">
             {timeInfo.phaseExplainer ||
               'Cold night air holds pollution near street level until warm afternoon sun lifts it upward.'}

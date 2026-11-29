@@ -7,7 +7,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Bot, Shield, SunMedium, Wrench } from 'lucide-react';
 
-export interface OnboardingHighlight {
+interface OnboardingHighlight {
   label: string;
   desc: string;
 }

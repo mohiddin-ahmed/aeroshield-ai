@@ -35,7 +35,7 @@ export function CadrCalculatorCard({
             <Wrench className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-zinc-950 dark:text-white">{t.boxFanTitle}</h3>
+            <h2 className="text-lg font-bold text-zinc-950 dark:text-white">{t.boxFanTitle}</h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.boxFanSubtitle}</p>
           </div>
         </div>

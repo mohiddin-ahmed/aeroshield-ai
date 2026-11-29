@@ -43,9 +43,9 @@ export function ResearchHub({ telemetry, currentLang = 'en' }: ResearchHubProps)
             • {t.research.academicCitations}
           </span>
         </div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-2">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-2">
           {t.research.title}
-        </h2>
+        </h1>
         <p className="text-xs text-zinc-700 dark:text-zinc-300 mt-1 max-w-3xl leading-relaxed">
           {t.research.description}
         </p>

@@ -55,9 +55,9 @@ export function DesiJugaadLab({
             </span>
             <span className="text-xs text-zinc-500 dark:text-zinc-400">• {t.jugaad.zeroCost}</span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-1.5">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-1.5">
             {t.jugaad.title}
-          </h2>
+          </h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 max-w-2xl leading-relaxed">
             {t.jugaad.description}
           </p>
@@ -85,9 +85,9 @@ export function DesiJugaadLab({
 
       <section aria-label={t.jugaad.tailoredSectionTitle}>
         <div className="flex items-center justify-between mb-3 px-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
             {t.jugaad.tailoredSectionTitle}
-          </span>
+          </h2>
           <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
             {customizedJugaadList.length} recommendations
           </span>

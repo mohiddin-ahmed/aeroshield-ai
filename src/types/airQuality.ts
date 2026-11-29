@@ -115,13 +115,13 @@ export interface DailyRoutineStep {
   scientific_reason: string;
 }
 
-export interface JugaadPrescription {
+interface JugaadPrescription {
   name: string;
   cost_inr: number;
   step: string;
 }
 
-export interface DosimetryImpact {
+interface DosimetryImpact {
   pm25_avoided_ug: number;
   cigarettes_avoided: number;
   co2_offset_kg: number;

@@ -51,14 +51,14 @@ export function LocationHeroBanner({
               {timeContext.dateString}
             </span>
           </div>
-          <p className="text-xs sm:text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white truncate">
+          <h1 className="text-xs sm:text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white truncate">
             {locationData.city}, {locationData.country}{' '}
             <span className="text-zinc-400 mx-0.5">•</span>{' '}
             <span className="font-mono text-emerald-600 dark:text-emerald-400">
               {timeContext.timeString}
             </span>{' '}
             <span className="text-[11px] font-semibold opacity-75">({timeContext.phaseLabel})</span>
-          </p>
+          </h1>
         </div>
       </div>
 

@@ -27,9 +27,6 @@ export const GEOLOCATION_MAX_AGE_MS = 300000;
 /** Clock and solar status refresh interval in the UI (30 seconds). */
 export const TELEMETRY_REFRESH_INTERVAL_MS = 30000;
 
-/** Recent tab engagement window for scroll memory preservation (25 seconds). */
-export const SCROLL_MEMORY_WINDOW_MS = 25000;
-
 /** Maximum prompt execution history entries retained in memory for Judges DevTools. */
 export const MAX_PROMPT_LOGS = 50;
 

@@ -69,7 +69,7 @@ export function TimelineStepCard({
             </div>
           </div>
 
-          <h4 className="text-sm font-bold mt-1.5 text-zinc-950 dark:text-white">{step.title}</h4>
+          <h3 className="text-sm font-bold mt-1.5 text-zinc-950 dark:text-white">{step.title}</h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 leading-relaxed">
             {step.description}
           </p>

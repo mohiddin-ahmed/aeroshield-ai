@@ -9,7 +9,6 @@ import { resolveDiurnalPreset } from '../data/diurnalAdvisories';
 import {
   COMMUTER_JAGGERY_PROTOCOL,
   CORE_JUGAAD_PROTOCOLS,
-  familyVulnerabilityProfiles,
   RESPIRATORY_STEAM_PROTOCOL
 } from '../data/jugaadProtocols';
 import type {
@@ -19,8 +18,6 @@ import type {
   TimeContext
 } from '../types/airQuality';
 import { sanitizeText, sanitizeVulnerabilities } from './inputValidator';
-
-export { familyVulnerabilityProfiles };
 
 export interface PersonalizedIntelligenceInput {
   timeContext?: Partial<TimeContext>;

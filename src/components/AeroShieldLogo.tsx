@@ -1,6 +1,6 @@
 import type React from 'react';
 
-export type LogoVariant = 'shield-wind' | 'vortex-leaf' | 'inversion-rings' | 'monogram-a';
+type LogoVariant = 'shield-wind' | 'vortex-leaf' | 'inversion-rings' | 'monogram-a';
 
 export interface AeroShieldLogoProps {
   variant?: LogoVariant;
