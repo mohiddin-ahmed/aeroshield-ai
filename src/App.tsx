@@ -192,7 +192,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="shrink-0 text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
+            className="shrink-0 text-emerald-800 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
           >
             Data Sources &amp; Settings →
           </button>

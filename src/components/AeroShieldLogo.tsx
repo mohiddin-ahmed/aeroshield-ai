@@ -217,7 +217,7 @@ export function AeroShieldLogo({
           AeroShield AI
         </span>
         <div className="flex items-center space-x-1.5 mt-1">
-          <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/25 px-1.5 py-0.5 rounded-md inline-block leading-none">
+          <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 bg-emerald-500/15 dark:bg-emerald-500/25 px-1.5 py-0.5 rounded-md inline-block leading-none">
             VayuMitra OS
           </span>
         </div>

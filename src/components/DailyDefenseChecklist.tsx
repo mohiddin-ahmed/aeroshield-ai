@@ -66,14 +66,14 @@ export function DailyDefenseChecklist({
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+            <p className="text-[11px] text-zinc-700 dark:text-zinc-400">
               Tick what you did today to see how much polluted smoke you avoided (saved on your
               device)
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center space-x-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+        <span className="inline-flex items-center space-x-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-900 dark:text-amber-300 border border-amber-500/30">
           <Flame className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
           <span>{summary.streakDays} Day Streak</span>
         </span>
@@ -114,7 +114,7 @@ export function DailyDefenseChecklist({
           <span className="text-[10px] font-bold uppercase text-zinc-600 dark:text-zinc-300 block">
             Lung Shield
           </span>
-          <span className="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
+          <span className="text-lg font-extrabold font-mono text-emerald-800 dark:text-emerald-400">
             {summary.protectionPercent}%
           </span>
         </div>
@@ -131,7 +131,7 @@ export function DailyDefenseChecklist({
           <span className="text-[10px] font-bold uppercase text-zinc-600 dark:text-zinc-300 block">
             Cigs Saved
           </span>
-          <span className="text-lg font-extrabold font-mono text-rose-600 dark:text-rose-400">
+          <span className="text-lg font-extrabold font-mono text-rose-700 dark:text-rose-400">
             {summary.cigarettesSavedToday}
           </span>
         </div>
@@ -168,7 +168,7 @@ export function DailyDefenseChecklist({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="text-xs font-bold block leading-snug">{action.label}</span>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block mt-0.5">
+                <span className="text-[10px] text-zinc-700 dark:text-zinc-400 block mt-0.5">
                   {action.hint}
                 </span>
               </span>

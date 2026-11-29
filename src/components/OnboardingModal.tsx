@@ -120,21 +120,26 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
         </div>
 
         <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-          <div className="flex items-center space-x-1.5" role="group" aria-label="Tour slides">
+          <div className="flex items-center space-x-1" role="group" aria-label="Tour slides">
             {ONBOARDING_SLIDES.map((slideItem, slideIdx) => (
               <button
                 key={slideItem.id}
                 type="button"
                 onClick={() => setCurrentSlide(slideIdx)}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  currentSlide === slideIdx
-                    ? slideItem.dotClass
-                    : 'w-2 bg-white/20 hover:bg-white/40'
-                }`}
+                className="min-w-6 min-h-6 px-1 py-2 flex items-center justify-center rounded-full cursor-pointer"
                 title={`Jump to step ${slideIdx + 1}`}
                 aria-label={`Jump to step ${slideIdx + 1}: ${slideItem.badge}`}
                 aria-current={currentSlide === slideIdx ? 'step' : undefined}
-              />
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 rounded-full transition-all block ${
+                    currentSlide === slideIdx
+                      ? slideItem.dotClass
+                      : 'w-2 bg-white/25 hover:bg-white/45'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

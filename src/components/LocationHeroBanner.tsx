@@ -44,7 +44,7 @@ export function LocationHeroBanner({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
               {t.status.autoDetected}
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-700/80 text-zinc-700 dark:text-zinc-200 font-mono font-semibold whitespace-nowrap">
@@ -53,8 +53,8 @@ export function LocationHeroBanner({
           </div>
           <h1 className="text-xs sm:text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white truncate">
             {locationData.city}, {locationData.country}{' '}
-            <span className="text-zinc-400 mx-0.5">•</span>{' '}
-            <span className="font-mono text-emerald-600 dark:text-emerald-400">
+            <span className="text-zinc-500 dark:text-zinc-400 mx-0.5">•</span>{' '}
+            <span className="font-mono text-emerald-800 dark:text-emerald-400">
               {timeContext.timeString}
             </span>{' '}
             <span className="text-[11px] font-semibold opacity-75">({timeContext.phaseLabel})</span>

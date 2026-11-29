@@ -102,9 +102,9 @@ export function CommandCenterTab({
             aria-hidden="true"
           />
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider">
+            <h2 className="text-xs font-bold uppercase tracking-wider">
               {t.hero.emergencyTitle} • AQI {telemetry.aqi}
-            </h3>
+            </h2>
             <p className="text-xs opacity-90 mt-0.5 leading-relaxed">{t.hero.emergencyBody}</p>
           </div>
         </div>
@@ -132,7 +132,7 @@ export function CommandCenterTab({
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                 {t.sensors.title}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-zinc-500 dark:text-zinc-400 font-bold">
+              <span className="text-[10px] sm:text-[11px] font-mono text-zinc-600 dark:text-zinc-400 font-bold">
                 Updated {telemetry.timestamp || 'Live'} • {telemetry.city}
               </span>
             </div>
@@ -178,7 +178,7 @@ export function CommandCenterTab({
               >
                 <div>
                   <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-900 dark:text-emerald-300 border border-emerald-500/25">
                       {box.badge}
                     </span>
                     <CheckCircle2

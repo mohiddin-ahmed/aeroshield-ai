@@ -5,7 +5,6 @@
  * using structured JSON prompts with deterministic Zero-Crash offline fallback.
  */
 
-import { GoogleGenAI } from '@google/genai';
 import { DEFAULT_GEMINI_MODEL, DEFAULT_GEMINI_TEMPERATURE } from '../constants/airQuality';
 import { buildFallbackDefensePlan, GEMINI_SYSTEM_INSTRUCTION } from '../data/fallbackDefensePlan';
 import type { SmogDefensePlan } from '../types/airQuality';
@@ -56,9 +55,25 @@ const configuredKey = envApiKey && envApiKey !== 'your_gemini_api_key_here' ? en
 const configuredModel =
   sanitizeText(import.meta.env?.VITE_GEMINI_MODEL || '', 64) || DEFAULT_GEMINI_MODEL;
 
-const defaultAiClient: GeminiClientLike | null = configuredKey
-  ? (new GoogleGenAI({ apiKey: configuredKey }) as unknown as GeminiClientLike)
-  : null;
+let cachedDefaultAiClient: GeminiClientLike | null = null;
+
+async function resolveAiClient(
+  clientOverride: GeminiClientLike | null
+): Promise<GeminiClientLike | null> {
+  if (clientOverride) {
+    return clientOverride;
+  }
+  if (!configuredKey) {
+    return null;
+  }
+  if (!cachedDefaultAiClient) {
+    const { GoogleGenAI } = await import('@google/genai');
+    cachedDefaultAiClient = new GoogleGenAI({
+      apiKey: configuredKey
+    }) as unknown as GeminiClientLike;
+  }
+  return cachedDefaultAiClient;
+}
 
 function preparePromptInputs(params: SmogDefensePlanParams) {
   const safeCity = sanitizeText(params.city || 'New Delhi (NCR)', 80) || 'New Delhi (NCR)';
@@ -121,7 +136,7 @@ export async function generateSmogDefensePlan(
 ): Promise<SmogDefensePlanResult> {
   const startTime = performance.now();
   const { safeCity, safePm25, vulnSummary, userPrompt } = preparePromptInputs(params);
-  const aiClient = clientOverride || defaultAiClient;
+  const aiClient = await resolveAiClient(clientOverride);
 
   if (!aiClient) {
     return executeFallbackResponse({
